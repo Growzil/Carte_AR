@@ -10,6 +10,23 @@
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.6.0/dist/aframe-extras.min.js"></script>
 
   <script>
+    AFRAME.registerComponent('ordre-spirale', {
+      init() {
+        this.el.addEventListener('model-loaded', () => {
+          this.el.object3D.traverse((obj) => {
+            if (obj.isMesh && obj.material) {
+              // Si la spirale a un nom contenant "effet", on la pousse derrière les autres
+              if (obj.name.toLowerCase().includes('effet_1')) {
+                obj.renderOrder = -1;
+              } else {
+                obj.renderOrder = 2;
+              }
+            }
+          });
+        });
+      }
+    });
+
     // L'animation démarre en boucle quand la carte est scannée
     // et se met en pause lorsque la carte est perdue.
     document.addEventListener('DOMContentLoaded', () => {
@@ -48,6 +65,7 @@
         position="0 0 0.5"
         rotation="90 0 0"
         scale="0.5 0.5 0.5"
+        ordre-spirale
       ></a-gltf-model>
     </a-entity>
   </a-scene>
