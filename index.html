@@ -10,25 +10,20 @@
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.6.0/dist/aframe-extras.min.js"></script>
 
   <script>
-    // L'animation ne démarre que quand la carte est scannée
-    // (sinon elle se joue dans le vide avant même que tu vises la carte).
-    // Si la carte est perdue plus de 2 s puis retrouvée, l'animation recommence.
+    // L'animation démarre en boucle quand la carte est scannée
+    // et se met en pause lorsque la carte est perdue.
     document.addEventListener('DOMContentLoaded', () => {
       const cible = document.querySelector('#cible');
       const modele = document.querySelector('#carte');
-      let perdueDepuis = null;
-      let dejaJouee = false;
 
       cible.addEventListener('targetFound', () => {
-        const longtemps = perdueDepuis && (Date.now() - perdueDepuis > 2000);
-        if (!dejaJouee || longtemps) {
-          modele.removeAttribute('animation-mixer');
-          modele.setAttribute('animation-mixer', 'loop: once; clampWhenFinished: true');
-          dejaJouee = true;
-        }
-        perdueDepuis = null;
+        modele.removeAttribute('animation-mixer');
+        modele.setAttribute('animation-mixer', 'loop: repeat; timeScale: 1');
       });
-      cible.addEventListener('targetLost', () => { perdueDepuis = Date.now(); });
+
+      cible.addEventListener('targetLost', () => {
+        modele.setAttribute('animation-mixer', 'timeScale: 0');
+      });
     });
   </script>
 </head>
