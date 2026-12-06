@@ -1,43 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
 <head>
-  <!-- Some standard html stuff -->
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
-  <!-- A short and witty title does the trick -->
-  <title>AR Example with Aframe and MindAR</title>
-  <!-- Import Scripts for Aframe, mind-ar and Aframe extras for animation -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carte de voeux 2027 - AR</title>
+  <!-- A-Frame, MindAR et aframe-extras (pour jouer l'animation du .glb) -->
   <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.6.0/dist/aframe-extras.min.js"></script>
 
+  <script>
+    // L'animation ne démarre que quand la carte est scannée
+    // (sinon elle se joue dans le vide avant même que tu vises la carte).
+    // Si la carte est perdue plus de 2 s puis retrouvée, l'animation recommence.
+    document.addEventListener('DOMContentLoaded', () => {
+      const cible = document.querySelector('#cible');
+      const modele = document.querySelector('#carte');
+      let perdueDepuis = null;
+      let dejaJouee = false;
+
+      cible.addEventListener('targetFound', () => {
+        const longtemps = perdueDepuis && (Date.now() - perdueDepuis > 2000);
+        if (!dejaJouee || longtemps) {
+          modele.removeAttribute('animation-mixer');
+          modele.setAttribute('animation-mixer', 'loop: once; clampWhenFinished: true');
+          dejaJouee = true;
+        }
+        perdueDepuis = null;
+      });
+      cible.addEventListener('targetLost', () => { perdueDepuis = Date.now(); });
+    });
+  </script>
 </head>
 <body>
-    <!-- Create a Scene and identify the image target -->
-    <a-scene
-    mindar-image="imageTargetSrc: ./ARtargetImage.mind; maxTrack: 1 filterMinCF:0.001; filterBeta:30; missTolerance:30;" 
-    color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" 
-    device-orientation-permission-ui="enabled: false" 
+  <a-scene
+    mindar-image="imageTargetSrc: ./ARtargetImage.mind; maxTrack: 1; filterMinCF: 0.001; filterBeta: 30; missTolerance: 30;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    device-orientation-permission-ui="enabled: false"
     vr-mode-ui="enabled: false"
-    id="scene"
-    >
-        <!-- Load an asset - GLTF Model -->
-        <a-assets>
-        <a-asset-item id="Planet" response-type="arraybuffer" src=".\IDK.glb"></a-asset-item>
-        </a-assets>
-        
-        <!-- Add a camera -->
-        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-        
-        <!-- call the entity and load the model -->
-        <!-- define Position, Rotation and Scale of the model -->
-        <a-entity mindar-image-target="targetIndex: 0">
-            <a-gltf-model
-                animation-mixer
-                position="0 0 0.5"
-                rotation="90 0 0"
-                scale="0.5 0.5 0.5"
-                src="#Planet"
-                id="DerPlanet"
-            ></a-gltf-model>
-        </a-entity>
-    </a-scene>
+  >
+    <a-assets>
+      <a-asset-item id="carteModele" src="./IDK.glb"></a-asset-item>
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-entity id="cible" mindar-image-target="targetIndex: 0">
+      <a-gltf-model
+        id="carte"
+        src="#carteModele"
+        position="0 0 0.5"
+        rotation="90 0 0"
+        scale="0.5 0.5 0.5"
+      ></a-gltf-model>
+    </a-entity>
+  </a-scene>
 </body>
+</html>
